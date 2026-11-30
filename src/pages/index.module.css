@@ -1,23 +1,152 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
-
-.heroBanner {
-  padding: 4rem 0;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
+.home {
+	width: min(100% - 3rem, 64rem);
+	margin-inline: auto;
+	padding-block: clamp(3rem, 7vw, 6rem);
 }
 
-@media screen and (max-width: 996px) {
-  .heroBanner {
-    padding: 2rem;
-  }
+.intro {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: clamp(1.5rem, 5vw, 5rem);
+	padding-block-end: clamp(2rem, 5vw, 3.75rem);
+	border-block-end: 1px solid var(--ifm-color-emphasis-300);
 }
 
-.buttons {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.intro h1 {
+	max-inline-size: 17ch;
+	margin-block-end: 0.75rem;
+	font-size: clamp(2.5rem, 6vw, 4rem);
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+.intro p {
+	max-inline-size: 52ch;
+	font-size: 1.125rem;
+	color: var(--ifm-color-emphasis-800);
+}
+
+.logo {
+	width: clamp(5rem, 15vw, 9.75rem);
+	height: auto;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-block-start: 1.5rem;
+}
+
+.primaryAction,
+.secondaryAction {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0.5rem 1rem;
+	border: 1px solid transparent;
+	border-radius: 0.5rem;
+	font-weight: 650;
+}
+
+.primaryAction {
+	color: #fff;
+	background: #195daf;
+}
+
+.primaryAction:hover {
+	color: #fff;
+	background: #124b91;
+	text-decoration: none;
+}
+
+.secondaryAction {
+	color: var(--ifm-font-color-base);
+	border-color: var(--ifm-color-emphasis-400);
+}
+
+.secondaryAction:hover {
+	color: var(--ifm-font-color-base);
+	background: var(--ifm-color-emphasis-100);
+	text-decoration: none;
+}
+
+.directory {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem);
+	gap: clamp(1.5rem, 5vw, 5rem);
+	margin-block-start: 2rem;
+}
+
+.directory h2 {
+	margin-block-end: 0.65rem;
+	font-size: 1.5rem;
+}
+
+.links {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.links li + li {
+	border-block-start: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.links a {
+	display: grid;
+	gap: 0.15rem;
+	padding-block: 0.75rem;
+	color: var(--ifm-color-emphasis-800);
+}
+
+.links a:hover {
+	text-decoration: none;
+}
+
+.links a:hover .linkTitle {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.linkTitle {
+	color: var(--ifm-link-color);
+	font-weight: 650;
+}
+
+.legacy {
+	align-self: start;
+	padding: 1.25rem;
+	border-radius: 0.75rem;
+	background: var(--ifm-color-emphasis-100);
+}
+
+.legacy p {
+	margin-block-end: 0.75rem;
+	color: var(--ifm-color-emphasis-800);
+}
+
+@media (max-width: 700px) {
+	.directory {
+		grid-template-columns: 1fr;
+	}
+
+	.legacy {
+		max-inline-size: 32rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.home {
+		width: calc(100% - 2rem);
+	}
+
+	.intro {
+		grid-template-columns: 1fr;
+	}
+
+	.logo {
+		display: none;
+	}
 }

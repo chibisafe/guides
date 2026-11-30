@@ -13,13 +13,6 @@ chibisafe supports adding an S3-compatible Object Storage service to use as the 
 
 Settings for each provider might differ slightly but the main idea is that providing the following options, users can upload files directly to the storage:
 
-<img
-  src="https://chibisafe.app/j1MSha2TmBBz.png"
-  width="1144"
-  height="811"
-  alt="Object storage settings"
-/>
-
 > - Region
 > - Bucket name
 > - Access key
