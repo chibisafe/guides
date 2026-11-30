@@ -14,11 +14,11 @@ Project Page: [emcrisostomo/fswatch](https://github.com/emcrisostomo/fswatch)
 2. Your **Request URL**.  
 Example: `https://your-chibi-domain.example.com/api/upload`
 3. Your **API Key**.  
-Example: `GI4nAlK6gwy8T2BvmP31ZwaNbtgxACbXxQZb3nUiLcpPanl03f6WKxuaBkMfMy1C`
+Example: `YOUR_CHIBISAFE_API_KEY`
 4. The **directory** where you want to **watch** for changes  
 Example: `/home/catbox/screenshots/`
 5. [OPTIONAL] Your **Album UUID**.  
-Example: `NAiMaDpR-5xwR-LcEX-niWc-3e4N8Zp60zJe`
+Example: `YOUR_CHIBISAFE_ALBUM_UUID`
 
 ## Method 1: Using `crontab`
 
@@ -41,11 +41,11 @@ Open `chibisafe_watcher.env` with your favorite editor and paste the following c
 
 ```sh
 CHIBISAFE_REQUEST_URL=https://your-chibi-domain.example.com/api/upload
-CHIBISAFE_API_KEY=GI4nAlK6gwy8T2BvmP31ZwaNbtgxACbXxQZb3nUiLcpPanl03f6WKxuaBkMfMy1C
+CHIBISAFE_API_KEY=YOUR_CHIBISAFE_API_KEY
 CHIBISAFE_WATCH_DIR=/home/catbox/screenshots/
 
 # OPTIONAL
-CHIBISAFE_ALBUM_UUID=NAiMaDpR-5xwR-LcEX-niWc-3e4N8Zp60zJe
+CHIBISAFE_ALBUM_UUID=YOUR_CHIBISAFE_ALBUM_UUID
 ```
 
 Open `chibisafe_watcher.sh` with your favorite editor and paste the following content:

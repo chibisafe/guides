@@ -1,184 +1,54 @@
 ---
-title: Running with Docker
-summary: A comprehensive guide on how to set up chibisafe with Docker
-sidebar_position: 1
+title: Install with Docker
+description: Run the combined Chibisafe v7 image and create your first administrator.
 ---
 
-# Running chibisafe with Docker
+Chibisafe v7 runs the website and API in one image. An HTTPS [reverse proxy](reverse-proxy.md) forwards requests to the container's HTTP port, 24424.
 
-> This document will guide you in setting up chibisafe with [Docker](https://www.docker.com/). Although it's not the only method, it is the preferred way to run the service given its ease of use.
-
-The fastest and easiest method to run chibisafe nowdays is by using the official Docker images we provide.
-This lets you get up and running with only a few commands and it comes in 2 different flavors:
-- The stable version, usually with the tag `:latest`
-- And the development version which is a build based on the current master branch. You can access this one with the `:dev` tag
-
-:::tip 
-  Keep in mind you need Docker installed to continue with this guide. If you don't then you can follow the [install instructions](https://docs.docker.com/engine/install/) on their website.
+:::info Upgrading?
+Use the [v6-to-v7 migration guide](upgrade-from-v6.md) before pointing v7 at existing data. For the older split-container setup, see the [v6 Docker guide](/docs/v6/installation/running-with-docker).
 :::
 
-### Configuring
-In order to use our images you need to create somewhere in your system just 2 files, `docker-compose.yml` and `Caddyfile`. The way our docker compose file is structured it will create 3 services which are the chibisafe backend, the chibisafe frontend, and a very minimal caddy instance to merge those 2 services into 1 resulting port.
+## Configure the environment
 
-This is what your directory should look like
-```
-└── chibisafe
-    ├── docker-compose.yml
-    └── Caddyfile
-```
+Create `chibisafe.env` with the values below and keep it private. Use your HTTPS hostname for `PUBLIC_ORIGIN`, without a path or trailing slash.
 
-```yaml title="chibisafe/docker-compose.yml"
-services:
-  chibisafe:
-    image: chibisafe/chibisafe:latest
-    environment:
-      - BASE_API_URL=http://chibisafe_server:8000
-    expose:
-      - 8001
-    restart: unless-stopped
-
-  chibisafe_server:
-    image: chibisafe/chibisafe-server:latest
-    volumes:
-      - ./database:/app/database:rw
-      - ./uploads:/app/uploads:rw
-      - ./logs:/app/logs:rw
-    expose:
-      - 8000
-    restart: unless-stopped
-
-  caddy:
-    image: caddy:2-alpine
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./uploads:/app/uploads:ro
-    ports:
-      - 24424:80
-    environment:
-      - BASE_URL=":80"
-    restart: unless-stopped
-```
-:::danger 
-  Even if you use NGINX Proxy Manager, or Caddy in your host system, it is still necessary to have Caddy inside the docker compose file. Do not change these options unless you know what you are doing, otherwise you'll break the routing.
-:::
-
-
-Now that your `docker-compose.yml` file is set up it's now time to create the `Caddyfile` to finish the configuration process:
-
-```caddy title="chibisafe/Caddyfile"
-{
-	servers {
-		trusted_proxies static private_ranges
-		client_ip_headers X-Forwarded-For X-Real-IP
-	}
-}
-{$BASE_URL} {
-	route {
-		file_server * {
-				root /app/uploads
-				pass_thru
-		}
-
-		@api path /api/*
-		reverse_proxy @api http://chibisafe_server:8000 {
-				header_up Host {http.reverse_proxy.upstream.hostport}
-				header_up X-Real-IP {http.request.header.X-Real-IP}
-		}
-
-		@docs path /docs*
-		reverse_proxy @docs http://chibisafe_server:8000 {
-				header_up Host {http.reverse_proxy.upstream.hostport}
-				header_up X-Real-IP {http.request.header.X-Real-IP}
-		}
-
-		reverse_proxy http://chibisafe:8001 {
-				header_up Host {http.reverse_proxy.upstream.hostport}
-				header_up X-Real-IP {http.request.header.X-Real-IP}
-		}
-	}
-}
+```dotenv
+PUBLIC_ORIGIN=https://files.example.com
+JWT_SECRET=
+INSTANCE_ADMIN_USERNAME=admin
+INSTANCE_ADMIN_PASSWORD=
+FRONTEND_TRUST_PROXY_HOPS=1
 ```
 
-### Running chibisafe
-Now that you have every piece needed, you can launch chibisafe by running the following command:
-```bash
-docker compose up
-```
-:::tip 
-  If you want to run it detached so that you can close your terminal but chibisafe continues running, run `docker compose up -d` instead.
-:::
+Generate `JWT_SECRET` with `openssl rand -hex 32` and keep it stable across container replacements. The username must have 3 to 24 letters, numbers, or underscores. Use a password of at least 12 characters and at most 72 UTF-8 bytes. The username and password create the first administrator on an empty database. Changing these variables later does not reset an existing account's password.
 
-After the chibisafe images are pulled and the setup process finishes, you will be able to access your new chibisafe instance by going to `localhost:24424` on your browser.
+The proxy hop count is one for the single local HTTPS proxy in this guide. Adjust it to match your [actual proxy chain](reverse-proxy.md).
 
-:::danger 
-  The default credentials for a new chibisafe installation for both username and password are `admin` so be sure to change them!
-:::
+## Start the container
 
-### Reverse proxy
-In order to attach a domain name to an application running with an exposed port like chibisafe you need to set up a reverse proxy in your system. The 2 most common solutions for this are [Caddy](https://caddyserver.com/) and [NGINX](https://www.nginx.com/), and we prefer Caddy since it's simpler to use and understand. For that reason we'll only be providing a Caddyfile configuration snippet to get you up and running, so if you have further questions you can head to our [Discord support server](https://discord.gg/5g6vgwn) and ask or open a GitHub issue and we'll try to get back to you as soon as possible.
+Substitute the v7 tag you want from the [release list](https://github.com/chibisafe/chibisafe/releases). The image is available as `chibisafe/chibisafe` on Docker Hub or `ghcr.io/chibisafe/chibisafe` on GHCR.
 
-#### Caddy
-:::tip 
-  This section explains configuration options for Caddy installs on your host system. This is separate from the Caddy install used within the Chibisafe stack.
-:::
-
-Once you have Caddy installed locally you can add this to your Caddyfile in order reverse proxy the exposed port from chibisafe:
-
-```caddy title="/etc/caddy/Caddyfile"
-your-chibi-domain.example.com {
-	reverse_proxy localhost:24424
-}
+```sh
+docker run -d --name chibisafe --restart unless-stopped \
+  --env-file chibisafe.env \
+  -p 127.0.0.1:24424:24424 \
+  -v chibisafe-database:/app/database \
+  -v chibisafe-uploads:/app/uploads \
+  ghcr.io/chibisafe/chibisafe:v7.0.0
 ```
 
-If you use Cloudflare or a similar service and want your instance to be proxied by them, you should instead use the one below since it adds the necessary headers to pass the visitor's IP to the chibisafe instance. Note that the trusted proxies and X-Forwarded-For headers are specifically made for use with Cloudflare and will require modification for other proxies.
+Connect the HTTPS proxy to port 24424, then open your public origin and sign in. `/api/ready` should return `{"status":"ok"}`. Startup applies SQLite migrations before starting the API, then starts the frontend after readiness. Check `docker logs chibisafe` if the container cannot become healthy.
 
-```caddy title="/etc/caddy/Caddyfile"
-your-chibi-domain.example.com {
-	tls internal
-	reverse_proxy localhost:24424 {
-		trusted_proxies 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
-		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
-	}
-}
+## Use Docker Compose
+
+From a checkout of the [application repository](https://github.com/chibisafe/chibisafe), copy `docker/compose.env.example` to `docker/compose.env`, fill in the values above, and set `CHIBISAFE_IMAGE` to the full published image tag. Run these commands from the checkout root.
+
+```sh
+docker compose --env-file docker/compose.env -f docker/compose.yml pull chibisafe
+docker compose --env-file docker/compose.env -f docker/compose.yml up --no-build -d
 ```
 
-After correctly setting your Caddyfile and restarting the caddy process in your system, you should be able to visit your instance with the domain name and start using it.
+To build from that checkout, omit `CHIBISAFE_IMAGE` and use `up --build -d` instead. The Compose config includes the optional v6 exporter.
 
-#### Nginx
-Configuring Nginx is more difficult so we're only providing with a skeleton config for you to modify and add https to it with certbot or by supplying your own keys
-
-```nginx
-# for reference purposes only
-# Chibisafe Reverse Proxy
-
-server {
-	server_name your-chibi-domain.example.com;
-	listen [::]:443 ssl;
-	listen 443 ssl;
-
-	location / {
-		proxy_pass http://localhost:24424/;
-		proxy_set_header Host $host;
-		proxy_set_header X-Forwarded-Host $host;
-		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-	}
-
-	# Settings managed by certbot
-	ssl_certificate /etc/letsencrypt/live/your.domain.com/fullchain.pem;
-	ssl_certificate_key /etc/letsencrypt/live/your.domain.com/privkey.pem;
-	include /etc/letsencrypt/options-ssl-nginx.conf;
-	ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
-}
-```
-
-:::tip 
-  Make sure to change your-chibi-domain.example.com for your own domain name.
-:::
-
-
-### Next steps
-Now that everything is up and running, if you want to update chibisafe to a new version once a new release is available you can run the following command to do so:
-```bash
-docker compose pull && docker compose up -d
-```
-This will pull the latest version available and restart your service automatically.
+Keep the database and uploads volumes together. [Back up both](storage-and-backups.md) before changing the image tag.

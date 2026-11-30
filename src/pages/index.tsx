@@ -1,73 +1,83 @@
 import type { ReactNode } from "react";
-import clsx from "clsx";
 import Link from "@docusaurus/Link";
-import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
+import useBaseUrl from "@docusaurus/useBaseUrl";
 import Layout from "@theme/Layout";
-import HomepageFeatures from "@site/src/components/HomepageFeatures";
-import Heading from "@theme/Heading";
-
 import styles from "./index.module.css";
-import { ChibisafeLogo } from "../components/chibisafe-logo";
-// function HomepageHeader() {
-// 	const { siteConfig } = useDocusaurusContext();
-// 	return (
-// 		<header className={clsx("hero hero--primary", styles.heroBanner)}>
-// 			<div className="container">
-// 				<Heading as="h1" className="hero__title">
-// 					{siteConfig.title}
-// 				</Heading>
-// 				<p className="hero__subtitle">{siteConfig.tagline}</p>
-// 				<div className={styles.buttons}>
-// 					<Link
-// 						className="button button--secondary button--lg"
-// 						to="/docs/intro"
-// 					>
-// 						Docusaurus Tutorial - 5min ⏱️
-// 					</Link>
-// 				</div>
-// 			</div>
-// 		</header>
-// 	);
-// }
+
+const sections = [
+	{
+		title: "Install & Upgrade",
+		description: "Set up Docker, HTTPS, backups, and migration.",
+		path: "/docs/category/installation",
+	},
+	{
+		title: "Use Chibisafe",
+		description: "Upload, organize, preview, and share files.",
+		path: "/docs/category/library",
+	},
+	{
+		title: "Administer",
+		description: "Manage accounts, permissions, and moderation.",
+		path: "/docs/category/administration",
+	},
+	{
+		title: "Integrate",
+		description: "Connect uploaders, API clients, and chat apps.",
+		path: "/docs/category/integrations",
+	},
+	{
+		title: "Contribute",
+		description: "Set up a development checkout and find your way around the code.",
+		path: "/docs/category/contributing",
+	},
+];
 
 export default function Home(): ReactNode {
-	const { siteConfig } = useDocusaurusContext();
+	const logo = useBaseUrl("/img/logo.svg");
+
 	return (
 		<Layout
-			title={`${siteConfig.title}`}
-			description="Beautiful and performant vault to save all your files in the cloud."
+			title="Chibisafe documentation"
+			description="Install or upgrade Chibisafe, use your file library, and connect uploaders and other clients."
 		>
-			<div className="custom-background" />
-			<div className="custom-container">
-				<section className="custom-section">
-					<div className="custom-inner-container">
-						<div className="custom-flex-container">
-							<div className="custom-text-container">
-								<h1 className="custom-heading">
-									<span className="custom-gradient-text">chibisafe </span>
-									is a beautiful <br />
-									and performant vault to <br />
-									save all your files in the cloud. <br />
-								</h1>
-								<p className="custom-paragraph">
-									A modern and self-hosted take on file uploading services that
-									can handle anything you throw at it thanks to it's robust and
-									fast API, chunked uploads support and more.
-								</p>
-								<div className="custom-link-container">
-									<Link href="/docs/intro" className="custom-link">
-										Get Started
-									</Link>
-								</div>
-							</div>
-
-							<div className="custom-logo-container">
-								<ChibisafeLogo className="custom-logo" />
-							</div>
+			<main className={styles.home}>
+				<header className={styles.intro}>
+					<div>
+						<h1>Chibisafe documentation</h1>
+						<p>Run your own file library, share what you need, and connect the tools you use.</p>
+						<div className={styles.actions}>
+							<Link className={styles.primaryAction} to="/docs/installation/running-with-docker">
+								Install v7
+							</Link>
+							<Link className={styles.secondaryAction} to="/docs/installation/upgrade-from-v6">
+								Upgrade from v6
+							</Link>
 						</div>
 					</div>
+					<img className={styles.logo} src={logo} alt="" width="156" height="156" />
+				</header>
+
+				<section className={styles.directory} aria-labelledby="browse-guides">
+					<div>
+						<h2 id="browse-guides">Browse the guides</h2>
+						<ul className={styles.links}>
+							{sections.map(({ title, description, path }) => (
+								<li key={path}>
+									<Link to={path}>
+										<span className={styles.linkTitle}>{title}</span>
+										<span>{description}</span>
+									</Link>
+								</li>
+							))}
+						</ul>
+					</div>
+					<aside className={styles.legacy}>
+						<h2>Still on v6?</h2>
+						<p>Find the original installation, storage, and uploader instructions.</p>
+						<Link to="/docs/v6/intro">Read the v6 guides</Link>
+					</aside>
 				</section>
-			</div>
+			</main>
 		</Layout>
 	);
 }
