@@ -17,7 +17,9 @@ Use fictional hosts and environment variable references in examples. Keep instan
 
 ## Update the API reference
 
-After the chibisafe release workflow has attached `openapi.json`, run the refresh with the published version tag.
+After the latest chibisafe release has an `openapi.json` asset, go to **Actions → Refresh API reference → Run workflow** in this repository and keep the branch set to `main`. The run summary links to the refresh pull request. If GitHub prompts for approval to run the pull request checks, approve them from the pull request before merging.
+
+To refresh from a specific release locally, pass the published tag.
 
 ```sh
 npm run update:openapi -- v7.0.0
