@@ -6,6 +6,8 @@ Use the v7 exporter to create a fresh SQLite database from a v6 instance. It rea
 
 :::caution Before you export
 V7 uses local storage. The exporter stops if v6 is configured for S3 or has watched files. Snippets, shortened links, and other v6-only records remain in the legacy backup.
+
+The exporter revokes unused v6 invites and retains redemption history. Create new invites in v7 for anyone who still needs one.
 :::
 
 ## Export
@@ -19,6 +21,8 @@ docker compose --env-file docker/compose.env -f docker/compose.yml run --rm --no
 ```
 
 At the prompts, enter `/migration/source-db/database.sqlite`, `/migration/uploads`, and a new output directory such as `/migration/output/v7`. For automation, add `-T` before the service name and pass `--source-db`, `--source-uploads`, and `--output` after it. `--concurrency` accepts 1 to 16 for media scanning.
+
+The exporter lowercases usernames and adds a numeric suffix such as `_1` when names collide. Check the terminal summary for collisions and review the `renamedUsers` list in `migration-report.json`. After starting v7, find the affected accounts under **Admin → Users** and tell them their new sign-in names.
 
 ## Move the data
 
