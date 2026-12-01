@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="OpenAPI reference for the Chibisafe v7 HTTP API." />
+		<title>API Reference | Chibisafe</title>
+		<link rel="icon" href="../img/favicon.ico" />
+		<style>
+			:root {
+				color-scheme: light dark;
+			}
+
+			body {
+				margin: 0;
+				background: light-dark(#fff, #131820);
+				color: light-dark(#1c1e21, #e3e8ef);
+				font: 1rem/1.65 system-ui, sans-serif;
+				-webkit-font-smoothing: antialiased;
+			}
+
+			.reference-header {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 0 1rem;
+				padding: 0.375rem 1rem;
+				border-bottom: 1px solid light-dark(#dddfe3, #2f3c4c);
+				background: light-dark(#fff, #19212b);
+			}
+
+			.reference-header a {
+				display: inline-flex;
+				align-items: center;
+				min-height: 2.75rem;
+				color: light-dark(#195daf, #86baff);
+				text-decoration: underline;
+				text-underline-offset: 0.18em;
+			}
+
+			.reference-header a:focus-visible {
+				outline: 2px solid currentColor;
+				outline-offset: 3px;
+			}
+
+			.reference-source {
+				margin: 0;
+				font-size: 0.875rem;
+			}
+
+			.reference-status {
+				margin: 1rem;
+			}
+		</style>
+	</head>
+	<body>
+		<header class="reference-header">
+			<a href="../docs/intro">Chibisafe guides</a>
+			<!-- openapi-source:start -->
+			<p class="reference-source">
+				v7 development snapshot
+				<a href="https://github.com/chibisafe/chibisafe/commit/6ea6909582f552e598a56740b6c3e8bc5c612c21">6ea6909</a>
+			</p>
+			<!-- openapi-source:end -->
+			<a href="./openapi.json" download>Download OpenAPI JSON</a>
+		</header>
+		<p id="reference-status" class="reference-status" role="status" hidden></p>
+		<noscript><p class="reference-status">Enable JavaScript to browse the API reference.</p></noscript>
+		<div id="scalar-reference"></div>
+		<script type="module">
+			const status = document.querySelector("#reference-status");
+			status.hidden = false;
+			status.textContent = "Loading the API reference…";
+
+			try {
+				const [{ createApiReference }, response] = await Promise.all([
+					import("https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.86.1/esm.js"),
+					fetch("./openapi.json"),
+				]);
+				if (!response.ok) throw new Error(`OpenAPI JSON returned HTTP ${response.status}`);
+
+				createApiReference("#scalar-reference", {
+					content: await response.json(),
+					servers: [{ url: "https://files.example.com", description: "Replace with your instance URL" }],
+					agent: { disabled: true },
+					hideTestRequestButton: true,
+					hideClientButton: true,
+					documentDownloadType: "none",
+					showDeveloperTools: "never",
+					onLoaded: () => {
+						status.hidden = true;
+					},
+				});
+			} catch (error) {
+				console.error(error);
+				status.textContent = "Could not load the API reference. Reload the page or download the OpenAPI JSON above.";
+			}
+		</script>
+	</body>
+</html>

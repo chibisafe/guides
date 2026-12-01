@@ -93,6 +93,7 @@ const config: Config = {
 					label: "Documentation",
 				},
 				{ type: "docsVersionDropdown", position: "left" },
+				{ to: "pathname:///api-reference/", target: "_self", label: "API Reference", position: "left" },
 				{ href: "https://github.com/chibisafe/chibisafe", label: "GitHub", position: "right" },
 				{ href: "https://discord.gg/5g6vgwn", label: "Discord", position: "right" },
 				{ href: "https://patreon.com/pitu", label: "Patreon", position: "right" },
