@@ -2,7 +2,7 @@
 title: List, search, and manage files over HTTP
 ---
 
-Use your instance's API reference at `/api/docs` or its OpenAPI document at `/api/docs/json` for request and response schemas. See [API keys](api-keys.md) for authentication.
+Browse request and response schemas in the <a href="/api-reference/">v7 API reference</a>. For the API version you have installed, use `/api/docs` or `/api/docs/json` on your instance. See [API keys](api-keys.md) for authentication.
 
 ## List and search files
 
