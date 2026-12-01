@@ -51,4 +51,6 @@ docker compose --env-file docker/compose.env -f docker/compose.yml up --no-build
 
 To build from that checkout, omit `CHIBISAFE_IMAGE` and use `up --build -d` instead. The Compose config includes the optional v6 exporter.
 
+The Compose configuration limits the application container to 256 processes and threads, 1 GiB of memory, and two CPUs. Changes to these limits take effect when the container is recreated.
+
 Keep the database and uploads volumes together. [Back up both](storage-and-backups.md) before changing the image tag.

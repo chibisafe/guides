@@ -45,6 +45,7 @@ const sidebars: SidebarsConfig = {
 			items: [
 				"integrations/api-keys",
 				"integrations/uploads",
+				"integrations/files-api",
 				"integrations/sharex",
 				"integrations/mcp",
 				"integrations/statistics-api",
