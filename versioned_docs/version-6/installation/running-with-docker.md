@@ -17,6 +17,12 @@ This lets you get up and running with only a few commands and it comes in 2 diff
   Keep in mind you need Docker installed to continue with this guide. If you don't then you can follow the [install instructions](https://docs.docker.com/engine/install/) on their website.
 :::
 
+### Deploy on Weeny Cloud
+
+[Deploy Chibisafe v6 on Weeny Cloud](https://weeny.cloud/deploy/chibisafe) to install the split Docker stack
+on a VM with private HTTPS. The SQLite database and uploads are stored on the VM's persistent disk. See
+the [Weeny Cloud setup guide](https://weeny.cloud/recipes/chibisafe) for first sign-in and backup steps.
+
 ### Configuring
 In order to use our images you need to create somewhere in your system just 2 files, `docker-compose.yml` and `Caddyfile`. The way our docker compose file is structured it will create 3 services which are the chibisafe backend, the chibisafe frontend, and a very minimal caddy instance to merge those 2 services into 1 resulting port.
 
