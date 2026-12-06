@@ -8,6 +8,10 @@ The dashboard shows administration sections that your account can access. Open *
 
 Use **Administration → Settings** for registration, anonymous uploads, file-size and extension limits, thumbnail generation, and ZIP controls. Enable public ZIP downloads separately from authenticated ZIPs. Each [public folder link](../library/sharing.md) also needs its own ZIP permission.
 
+## Use a minimal homepage
+
+In **Administration → Settings**, enable **Minimal homepage** and choose **Save changes**. The homepage shows your site name and logo, a link to sign in or open the dashboard, and the uploader for visitors who can upload. Guests can upload when **Uploads without sign-in** is enabled.
+
 ## Issue and revoke invitations
 
 Accounts with `canManageUsers` can issue and revoke invitations. To invite someone, open **Users → Invites**, choose **New invite**, and set an optional expiry. Copy the invite when it is created and deliver it privately. Each code is shown once and creates one account with the default `user` role. The issuer must be allowed to grant that role's permissions. Revoke unused invites in the same list.
