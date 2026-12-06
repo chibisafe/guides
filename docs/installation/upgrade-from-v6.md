@@ -8,14 +8,17 @@ Start with your live v6 instance. You'll set up a separate v7 directory, shut do
 The exporter requires local v6 uploads. It stops if it finds files stored in S3 or in watched folders.
 :::
 
-## 1. Set up the v7 checkout
+## 1. Prepare your v7 deployment {#1-set-up-the-v7-checkout}
 
-On the machine where you'll run v7, clone the application into a new directory. This example uses v7.0.0 and Docker Compose.
+On the machine where you'll run v7, create a separate deployment directory and download the Compose files. This example uses `v7.0.0`. Use the same version for the Compose files and the image.
 
 ```sh
-git clone --branch v7.0.0 --depth 1 https://github.com/chibisafe/chibisafe.git chibisafe-v7
+mkdir -p chibisafe-v7/docker
 cd chibisafe-v7
-cp docker/compose.env.example docker/compose.env
+version=v7.0.0
+compose_files="https://raw.githubusercontent.com/chibisafe/chibisafe/${version}/docker"
+curl -fsSL "$compose_files/compose.yml" -o docker/compose.yml
+curl -fsSL "$compose_files/compose.env.example" -o docker/compose.env
 mkdir -p -m 700 migration-output
 ```
 
@@ -42,7 +45,7 @@ Pull the image now so it's ready when you stop v6. Both the exporter and the v7 
 docker compose -p chibisafe-v7 --env-file docker/compose.env -f docker/compose.yml pull chibisafe
 ```
 
-If the image tag is unavailable or you want to build from the checkout, set `CHIBISAFE_IMAGE=chibisafe:v7.0.0-local` and use `build chibisafe` in place of `pull chibisafe` above.
+If the tag is unavailable in your registry, [build the image from source](running-with-docker.md#build-the-image-from-source) and set `CHIBISAFE_IMAGE` to the local tag in `docker/compose.env`. Once the local image is built, continue to step 2.
 
 ## 2. Shut down your live v6 instance and make a backup
 
@@ -88,7 +91,7 @@ sudo cp migration-output/v7/database/local.db database/local.db
 
 Copy your media from the v6 directory you set in `V6_UPLOADS_DIR`. The paths in the right column are relative to `chibisafe-v7/`.
 
-| From your v6 uploads directory | To your new v7 checkout |
+| From your v6 uploads directory | Destination in `chibisafe-v7/` |
 | --- | --- |
 | Original files at the top level | `uploads/`, for example `uploads/abc.jpg` |
 | Originals inside `quarantine/` | `uploads/quarantine/` |

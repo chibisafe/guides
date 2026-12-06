@@ -36,7 +36,9 @@ body.append('file', file, filename);
 
 All fields are optional. The API trims inputs and stores a blank or omitted value as `null` on a new file. The owner can update fields with `PATCH /api/v1/files/:uuid`. Send `null` or a blank value to clear a field and omit it to leave it unchanged. Public shares omit source metadata, including on folder covers. The server stores the supplied references without fetching them or inferring any source details.
 
-Re-uploading a file as its authenticated owner fills missing source fields and preserves existing values. Anonymous duplicate uploads leave the metadata unchanged. When upgrading a source checkout, apply [database migrations](../contributing/development.md) before starting the API. Existing source references stay intact and newly added fields start empty.
+Re-uploading a file as its authenticated owner fills missing source fields and preserves existing values. Anonymous duplicate uploads leave the metadata unchanged. Existing source references stay intact and newly added fields start empty after an upgrade.
+
+The Docker image applies database migrations on startup. If you run Chibisafe from source, run `pnpm db:migrate` before starting the API after an upgrade. See the [development guide](../contributing/development.md).
 
 MCP clients can use `files_update_source` with the `files:write` scope to update existing files. Uploading metadata with a new file uses `files:upload`. Read source fields through `files_get` or the file list and search tools.
 

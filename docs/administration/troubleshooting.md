@@ -38,7 +38,9 @@ Both caches use the SQLite change token. Writes from the API or another database
 
 The API emits live events for upload assembly and file processing. Preview status is stored in file metadata and returned by file lists, search, shared folders, and file details. Pending and failed states survive refreshes. Successful regeneration clears failures. Files predating status tracking have an unknown status. Disabled or unsupported previews are skipped.
 
-Each API process runs its own preview jobs. Concurrent regeneration requests for the same file share one job. If the process stops mid-job, the next API startup marks the interrupted jobs as failed so they can be retried. Apply the normal database migrations before starting an upgraded source checkout.
+Each API process runs its own preview jobs. Concurrent regeneration requests for the same file share one job. If the process stops mid-job, the next API startup marks the interrupted jobs as failed so they can be retried.
+
+The Docker image applies database migrations on startup. If you run Chibisafe from source, run `pnpm db:migrate` before starting the API after an upgrade.
 
 Post-processing and thumbnail generation each allow two active jobs and 32 queued jobs per API process. Queue overflow marks processing as failed and leaves the stored file available for retry.
 

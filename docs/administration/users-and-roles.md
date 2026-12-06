@@ -16,24 +16,27 @@ In **Administration → Settings**, enable **Minimal homepage** and choose **Sav
 
 Accounts with `canManageUsers` can issue and revoke invitations. To invite someone, open **Users → Invites**, choose **New invite**, and set an optional expiry. Copy the invite when it is created and deliver it privately. Each code is shown once and creates one account with the default `user` role. The issuer must be allowed to grant that role's permissions. Revoke unused invites in the same list.
 
-From the application repository root, generate a code with:
+To create an invite from the command line, run `docker exec` on the Docker host. If your container has a different name, use the name shown by `docker ps` in place of `chibisafe`.
+
+```sh
+docker exec -u node -w /app/apps/api chibisafe \
+  node --import=tsx src/invite.ts --expires-in 7
+```
+
+If you run Chibisafe from source, use `pnpm invite` from the application repository root.
 
 ```sh
 pnpm invite
 pnpm invite --expires-in 30 --origin https://files.example.com
 ```
 
-Use `--origin` when you operate a separate registration page at that origin and want the CLI to print a link. In the deployed Compose container, run:
-
-```sh
-docker compose --env-file docker/compose.env -f docker/compose.yml exec -u node -w /app/apps/api chibisafe node --import=tsx src/invite.ts --expires-in 7
-```
-
-The CLI uses the configured `DATABASE_FILE` and records the system as the issuer. It can run without an active API or admin session. Initial administrator setup uses the [instance admin environment variables](../installation/running-with-docker.md#configure-the-environment).
+Use `--origin` when you operate a separate registration page at that origin and want the CLI to print a link. The CLI uses the configured `DATABASE_FILE` and records the system as the issuer. It can run without an active API or admin session. Initial administrator setup uses the [instance admin environment variables](../installation/running-with-docker.md#configure-the-environment).
 
 Recipients send `inviteCode` with their username and password to `POST /api/v1/auth/register`. The API returns `inviteCode` only at creation and stores only its hash. Invite reads omit `identifier`. `DELETE /api/v1/invites/:uuid` revokes an invitation and retains its history.
 
-The invite migration hashes existing codes, preserves redemption history, revokes unused invites without a verified issuer grant, and removes old codes from audit metadata. The [v6 exporter](../installation/upgrade-from-v6.md) also revokes imported unused invites. Create new invites to replace revoked ones. For a source checkout, run `pnpm db:migrate` before starting the API so the migration receives the required hash function. The Docker image runs the same migration on startup.
+The invite migration hashes existing codes, preserves redemption history, revokes unused invites without a verified issuer grant, and removes old codes from audit metadata. The [v6 exporter](../installation/upgrade-from-v6.md) also revokes imported unused invites. Create new invites to replace revoked ones.
+
+The Docker image applies database migrations on startup. If you run Chibisafe from source, run `pnpm db:migrate` before starting the API.
 
 ## Manage roles and quotas
 
