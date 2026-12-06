@@ -6,9 +6,25 @@ Chibisafe v7 stores its SQLite database at `/app/database/local.db`. Files go un
 
 ## Use an S3-compatible bucket
 
-Create a private bucket. Give the API credentials permission to read, write, and delete objects and abort multipart uploads. On AWS, grant `s3:ListBucket` so the API can distinguish a missing object from a permissions error.
+Create a private bucket. Give the API credentials permission to read, write, and delete objects, list multipart upload parts, and abort multipart uploads. On AWS, grant `s3:ListBucket` so the API can distinguish a missing object from a permissions error.
 
-New originals go to S3. Existing originals stay on disk and keep their URLs. Chibisafe checks quarantine before streaming a download from the bucket. Keep the uploads volume for thumbnails, temporary upload chunks, and media processing.
+Resumable sessions send new originals directly from the browser to S3. Chibisafe verifies the completed object before publishing it. Existing originals stay on disk and keep their URLs. Chibisafe checks quarantine before streaming a download from the private bucket. Keep the uploads volume for verification, thumbnails, and media processing.
+
+### Allow browser uploads
+
+Use an S3 endpoint reachable from the browser. Serve it over HTTPS when your Chibisafe site uses HTTPS. Allow `PUT` from your Chibisafe origin in the bucket's CORS settings. On AWS S3, use a rule like the one below.
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://files.example.com"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"]
+  }
+]
+```
+
+Clients that send chunks to the API can set `"transport": "api"` when creating an upload session. Configure a bucket lifecycle rule to abort incomplete multipart uploads that outlive the session cleanup window.
 
 ### Configure through the environment
 
