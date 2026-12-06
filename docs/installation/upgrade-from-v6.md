@@ -5,7 +5,7 @@ title: Upgrade from v6
 Use the v7 exporter to create a fresh SQLite database from a v6 instance. It reads the source mounts without modifying them and produces a v7 database, a consistent v6 backup, and a migration report. Keep your original v6 installation available until you have verified the result.
 
 :::caution Before you export
-V7 uses local storage. The exporter stops if v6 is configured for S3 or has watched files. Snippets, shortened links, and other v6-only records remain in the legacy backup.
+The exporter requires local v6 uploads and stops if v6 is configured for S3 or has watched files. Snippets, shortened links, and other v6-only records remain in the legacy backup.
 
 The exporter revokes unused v6 invites and retains redemption history. Create new invites in v7 for anyone who still needs one.
 :::
