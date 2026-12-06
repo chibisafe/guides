@@ -53,4 +53,4 @@ To build from that checkout, omit `CHIBISAFE_IMAGE` and use `up --build -d` inst
 
 The Compose configuration limits the application container to 256 processes and threads, 1 GiB of memory, and two CPUs. Changes to these limits take effect when the container is recreated.
 
-Keep the database and uploads volumes together. [Back up both](storage-and-backups.md) before changing the image tag.
+Keep the database and uploads volumes together. [Back up your storage](storage-and-backups.md#back-up-an-instance) before changing the image tag. To store new originals in a bucket, [configure S3-compatible storage](storage-and-backups.md#use-an-s3-compatible-bucket).
