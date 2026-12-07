@@ -19,7 +19,7 @@ This lets you get up and running with only a few commands and it comes in 2 diff
 
 ### Deploy on Weeny Cloud
 
-[Deploy Chibisafe v6 on Weeny Cloud](https://weeny.cloud/deploy/chibisafe) to install the split Docker stack
+[Deploy chibisafe v6 on Weeny Cloud](https://weeny.cloud/deploy/chibisafe) to install the split Docker stack
 on a VM with private HTTPS. The SQLite database and uploads are stored on the VM's persistent disk. See
 the [Weeny Cloud setup guide](https://weeny.cloud/recipes/chibisafe) for first sign-in and backup steps.
 
