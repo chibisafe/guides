@@ -40,6 +40,8 @@ docker run -d --name chibisafe --restart unless-stopped \
 
 Connect the HTTPS proxy to port 24424, then open your public origin and sign in. `/api/ready` should return `{"status":"ok"}`. Startup applies SQLite migrations before starting the API, then starts the frontend after readiness. Check `docker logs chibisafe` if the container cannot become healthy.
 
+In **Administration → Settings**, set **Site name** to replace the initial `change me` name. The name appears on your homepage, in browser tabs and link previews, and in upload tools such as newly downloaded ShareX configurations.
+
 ## Use Docker Compose
 
 Create a deployment directory and download the Compose files for the version you want to run.
