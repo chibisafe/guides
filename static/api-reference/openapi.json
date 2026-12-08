@@ -45,6 +45,8 @@
               "user.unbanned",
               "user.profile_updated",
               "user.password_changed",
+              "user.two_factor_enabled",
+              "user.two_factor_disabled",
               "impersonation.started",
               "impersonation.stopped",
               "folder.purged",
@@ -933,6 +935,50 @@
             ],
             "additionalProperties": false
           },
+          "useMinimalHomepage": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "boolean"
+              },
+              "value": {
+                "type": "boolean"
+              },
+              "public": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "value",
+              "public"
+            ],
+            "additionalProperties": false
+          },
+          "masonryColumnCount": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "number"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "public": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "value",
+              "public"
+            ],
+            "additionalProperties": false
+          },
           "registrationEnabled": {
             "type": "object",
             "properties": {
@@ -1213,6 +1259,8 @@
         "required": [
           "siteName",
           "siteUrl",
+          "useMinimalHomepage",
+          "masonryColumnCount",
           "registrationEnabled",
           "anonymousUploadsEnabled",
           "defaultUserStorageQuota",
@@ -1263,6 +1311,50 @@
               },
               "value": {
                 "type": "string"
+              },
+              "public": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "value",
+              "public"
+            ],
+            "additionalProperties": false
+          },
+          "useMinimalHomepage": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "boolean"
+              },
+              "value": {
+                "type": "boolean"
+              },
+              "public": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "value",
+              "public"
+            ],
+            "additionalProperties": false
+          },
+          "masonryColumnCount": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "number"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
               },
               "public": {
                 "type": "boolean"
@@ -1429,6 +1521,8 @@
         "required": [
           "siteName",
           "siteUrl",
+          "useMinimalHomepage",
+          "masonryColumnCount",
           "registrationEnabled",
           "anonymousUploadsEnabled",
           "uploadMaxSize",
@@ -2308,9 +2402,17 @@
       "CreateUploadSessionResponse": {
         "type": "object",
         "properties": {
+          "transport": {
+            "type": "string",
+            "const": "s3"
+          },
           "sessionUuid": {
             "type": "string",
             "description": "UUID of the upload session"
+          },
+          "sessionToken": {
+            "description": "Send this token in X-Upload-Session-Token for anonymous sessions",
+            "type": "string"
           },
           "totalChunks": {
             "type": "integer",
@@ -2334,6 +2436,10 @@
       "GetUploadSessionResponse": {
         "type": "object",
         "properties": {
+          "transport": {
+            "type": "string",
+            "const": "s3"
+          },
           "sessionUuid": {
             "type": "string",
             "description": "UUID of the upload session"
@@ -2367,6 +2473,9 @@
           "expiresAt": {
             "type": "string",
             "description": "ISO 8601 expiration timestamp for the session"
+          },
+          "result": {
+            "$ref": "#/components/schemas/UploadResponse"
           }
         },
         "required": [
@@ -2997,6 +3106,608 @@
         ],
         "additionalProperties": false,
         "description": "File exif metadata"
+      },
+      "InstanceStatistics": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "scope": {
+            "type": "string",
+            "const": "instance"
+          },
+          "basis": {
+            "type": "string",
+            "const": "current_inventory"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "totalFiles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "totalBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Size in bytes, without unit conversion or rounding"
+              },
+              "averageFileSize": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Mean bytes per file with metadata; null when no file sizes are known"
+              },
+              "filesWithMetadata": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "filesWithoutMetadata": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "quarantinedFiles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "totalFiles",
+              "totalBytes",
+              "averageFileSize",
+              "filesWithMetadata",
+              "filesWithoutMetadata",
+              "quarantinedFiles"
+            ],
+            "additionalProperties": false
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Size in bytes, without unit conversion or rounding"
+                },
+                "key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "count",
+                "bytes",
+                "key"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "byMimeType": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Size in bytes, without unit conversion or rounding"
+                },
+                "key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "count",
+                "bytes",
+                "key"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "byExtension": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Size in bytes, without unit conversion or rounding"
+                },
+                "key": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "count",
+                "bytes",
+                "key"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Lowercase final extension of the original filename, without a dot; empty string for no extension"
+          },
+          "uploads": {
+            "type": "object",
+            "properties": {
+              "timezone": {
+                "type": "string",
+                "const": "UTC"
+              },
+              "firstUploadAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "latestUploadAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "busiestDay": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "period": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "bytes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991,
+                        "description": "Size in bytes, without unit conversion or rounding"
+                      }
+                    },
+                    "required": [
+                      "period",
+                      "count",
+                      "bytes"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "byDay": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "period": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Size in bytes, without unit conversion or rounding"
+                    }
+                  },
+                  "required": [
+                    "period",
+                    "count",
+                    "bytes"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "byMonth": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "period": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Size in bytes, without unit conversion or rounding"
+                    }
+                  },
+                  "required": [
+                    "period",
+                    "count",
+                    "bytes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "timezone",
+              "firstUploadAt",
+              "latestUploadAt",
+              "busiestDay",
+              "byDay",
+              "byMonth"
+            ],
+            "additionalProperties": false,
+            "description": "Upload dates of files still in the library; periods with no files are omitted"
+          },
+          "largestFiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uuid": {
+                  "type": "string"
+                },
+                "filename": {
+                  "type": "string"
+                },
+                "originalFilename": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Size in bytes, without unit conversion or rounding"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "quarantined": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "uuid",
+                "filename",
+                "originalFilename",
+                "mimeType",
+                "size",
+                "createdAt",
+                "quarantined"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "smallestFiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uuid": {
+                  "type": "string"
+                },
+                "filename": {
+                  "type": "string"
+                },
+                "originalFilename": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Size in bytes, without unit conversion or rounding"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "quarantined": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "uuid",
+                "filename",
+                "originalFilename",
+                "mimeType",
+                "size",
+                "createdAt",
+                "quarantined"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "duplicates": {
+            "type": "object",
+            "properties": {
+              "filesWithHash": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "groups": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "redundantFiles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "redundantBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Size in bytes, without unit conversion or rounding"
+              }
+            },
+            "required": [
+              "filesWithHash",
+              "groups",
+              "redundantFiles",
+              "redundantBytes"
+            ],
+            "additionalProperties": false,
+            "description": "Exact stored-hash matches within this library; redundant values exclude one copy per group"
+          },
+          "media": {
+            "type": "object",
+            "properties": {
+              "totalFiles": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "withDimensions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "withoutDimensions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "landscape": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "portrait": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "nearSquare": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "totalFiles",
+              "withDimensions",
+              "withoutDimensions",
+              "landscape",
+              "portrait",
+              "nearSquare"
+            ],
+            "additionalProperties": false,
+            "description": "Images and videos only. Near-square means width/height is between 0.95 and 1.05 inclusive"
+          },
+          "organization": {
+            "type": "object",
+            "properties": {
+              "folders": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "populated": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "empty": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "total",
+                  "populated",
+                  "empty"
+                ],
+                "additionalProperties": false
+              },
+              "tags": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "populated": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "empty": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "total",
+                  "populated",
+                  "empty"
+                ],
+                "additionalProperties": false
+              },
+              "filesInFolders": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "filesWithTags": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "folders",
+              "tags",
+              "filesInFolders",
+              "filesWithTags"
+            ],
+            "additionalProperties": false,
+            "description": "All folders and tags. A collection is populated when it has a direct file membership. Each file counts once per membership metric"
+          },
+          "sources": {
+            "type": "object",
+            "properties": {
+              "filesWithSource": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "filesWithCreator": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "filesWithSourceMetadata": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "filesWithSource",
+              "filesWithCreator",
+              "filesWithSourceMetadata"
+            ],
+            "additionalProperties": false
+          },
+          "processing": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "unknown",
+                    "pending",
+                    "completed",
+                    "failed",
+                    "skipped"
+                  ]
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "status",
+                "count"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Files without metadata are counted as unknown"
+          }
+        },
+        "required": [
+          "generatedAt",
+          "scope",
+          "basis",
+          "summary",
+          "byCategory",
+          "byMimeType",
+          "byExtension",
+          "uploads",
+          "largestFiles",
+          "smallestFiles",
+          "duplicates",
+          "media",
+          "organization",
+          "sources",
+          "processing"
+        ],
+        "additionalProperties": false,
+        "description": "Current instance inventory, including anonymous and quarantined files. Sizes describe original uploads with recorded metadata. Excludes deleted files, download counts, bandwidth, and historical storage growth"
       }
     }
   },
@@ -3009,6 +3720,303 @@
         "responses": {
           "200": {
             "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/connections": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "connections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2048
+                          },
+                          "clientName": {
+                            "type": "string"
+                          },
+                          "scopes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "createdAt": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "expiresAt": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clientName",
+                          "scopes",
+                          "createdAt",
+                          "expiresAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nonce": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "connections",
+                    "nonce"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "error_description": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "error_description": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/connections/revoke": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "nonce"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Connection revocation processed"
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "error_description": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "error_description": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        },
+                        "error_description": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -3052,6 +4060,8 @@
                 "user.unbanned",
                 "user.profile_updated",
                 "user.password_changed",
+                "user.two_factor_enabled",
+                "user.two_factor_disabled",
                 "impersonation.started",
                 "impersonation.stopped",
                 "folder.purged",
@@ -3200,6 +4210,12 @@
                     "type": "string",
                     "maxLength": 1024,
                     "description": "Password of the user"
+                  },
+                  "code": {
+                    "description": "Authenticator or recovery code when two-factor authentication is enabled",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
                   }
                 },
                 "required": [
@@ -3229,7 +4245,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Unauthorized"
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "TWO_FACTOR_REQUIRED",
+                        "TWO_FACTOR_INVALID"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -5787,6 +6819,10 @@
                     "description": "Limit results to a folder available to the user",
                     "type": "string"
                   },
+                  "withoutFolders": {
+                    "description": "Only include files with no folder memberships",
+                    "type": "boolean"
+                  },
                   "scopeTagUuid": {
                     "description": "Limit results to a tag and its descendants",
                     "type": "string"
@@ -6501,6 +7537,32 @@
                     ],
                     "additionalProperties": false
                   },
+                  "useMinimalHomepage": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "masonryColumnCount": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12
+                      }
+                    },
+                    "required": [
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
                   "registrationEnabled": {
                     "type": "object",
                     "properties": {
@@ -7046,6 +8108,258 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InternalServerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/two-factor": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "password",
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequests"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/two-factor/setup": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "secret": {
+                      "type": "string"
+                    },
+                    "qrCode": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "secret",
+                    "qrCode"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conflict"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/two-factor/confirm": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "password",
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recoveryCodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "recoveryCodes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conflict"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyRequests"
                 }
               }
             }
@@ -7624,6 +8938,11 @@
                     "maximum": 9007199254740991,
                     "description": "Size of each chunk in bytes"
                   },
+                  "transport": {
+                    "description": "Send chunks through the API. S3 instances default to direct uploads.",
+                    "type": "string",
+                    "const": "api"
+                  },
                   "folderUuid": {
                     "type": "string",
                     "description": "UUID of the folder to upload into"
@@ -7714,6 +9033,16 @@
             "name": "uuid",
             "required": true,
             "description": "Upload session UUID"
+          },
+          {
+            "schema": {
+              "description": "Session token returned when creating an anonymous upload session",
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "in": "header",
+            "name": "x-upload-session-token",
+            "description": "Session token returned when creating an anonymous upload session"
           }
         ],
         "responses": {
@@ -7773,6 +9102,16 @@
             "name": "uuid",
             "required": true,
             "description": "Upload session UUID"
+          },
+          {
+            "schema": {
+              "description": "Session token returned when creating an anonymous upload session",
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "in": "header",
+            "name": "x-upload-session-token",
+            "description": "Session token returned when creating an anonymous upload session"
           }
         ],
         "responses": {
@@ -7874,6 +9213,16 @@
             "name": "index",
             "required": true,
             "description": "Chunk index (0-based)"
+          },
+          {
+            "schema": {
+              "description": "Session token returned when creating an anonymous upload session",
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "in": "header",
+            "name": "x-upload-session-token",
+            "description": "Session token returned when creating an anonymous upload session"
           }
         ],
         "responses": {
@@ -7916,6 +9265,445 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/upload-sessions/{uuid}/parts/{index}": {
+      "post": {
+        "tags": [
+          "Upload Sessions"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Upload session UUID"
+            },
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "description": "Upload session UUID"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Chunk index (0-based)"
+            },
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "description": "Chunk index (0-based)"
+          },
+          {
+            "schema": {
+              "description": "Session token returned when creating an anonymous upload session",
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "in": "header",
+            "name": "x-upload-session-token",
+            "description": "Session token returned when creating an anonymous upload session"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Temporary URL for uploading one part directly to S3"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/upload-sessions/{uuid}/complete": {
+      "post": {
+        "tags": [
+          "Upload Sessions"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Upload session UUID"
+            },
+            "in": "path",
+            "name": "uuid",
+            "required": true,
+            "description": "Upload session UUID"
+          },
+          {
+            "schema": {
+              "description": "Session token returned when creating an anonymous upload session",
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "in": "header",
+            "name": "x-upload-session-token",
+            "description": "Session token returned when creating an anonymous upload session"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/upload-storage": {
+      "get": {
+        "summary": "Get upload storage settings",
+        "tags": [
+          "Settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "local",
+                        "s3"
+                      ]
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "environment",
+                        "api"
+                      ]
+                    },
+                    "s3": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "bucket": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "region": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "endpoint": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "forcePathStyle": {
+                              "type": "boolean"
+                            },
+                            "prefix": {
+                              "type": "string",
+                              "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:\\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*)?$"
+                            },
+                            "credentialSource": {
+                              "type": "string",
+                              "enum": [
+                                "aws",
+                                "api"
+                              ]
+                            },
+                            "storeThumbnails": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "bucket",
+                            "region",
+                            "endpoint",
+                            "forcePathStyle",
+                            "prefix",
+                            "credentialSource",
+                            "storeThumbnails"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "source",
+                    "s3"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update upload storage settings",
+        "tags": [
+          "Settings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "local",
+                      "s3"
+                    ]
+                  },
+                  "s3": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "bucket": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "region": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "endpoint": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "forcePathStyle": {
+                            "type": "boolean"
+                          },
+                          "prefix": {
+                            "type": "string",
+                            "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:\\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*)?$"
+                          },
+                          "credentials": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "accessKeyId": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "secretAccessKey": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "sessionToken": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "accessKeyId",
+                                  "secretAccessKey"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "storeThumbnails": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Upload storage settings updated"
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conflict"
                 }
               }
             }
@@ -13824,6 +15612,81 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/statistics": {
+      "get": {
+        "summary": "Get statistics for the entire instance",
+        "tags": [
+          "Statistics"
+        ],
+        "description": "Requires Manage files permission and includes anonymous and quarantined uploads.",
+        "parameters": [
+          {
+            "schema": {
+              "default": 5,
+              "description": "Maximum number of largest and smallest files to return (1–20)",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "in": "query",
+            "name": "topLimit",
+            "description": "Maximum number of largest and smallest files to return (1–20)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceStatistics"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forbidden"
                 }
               }
             }
