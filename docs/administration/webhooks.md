@@ -6,9 +6,9 @@ Sign in with the built-in `admin` role and the **Manage settings** permission. N
 
 ## Connect a destination
 
-Open **Administration → Webhooks** for generic JSON, Discord and ntfy. Choose **Add webhook**, select events and save. For generic JSON, copy the signing secret before closing the panel. Chibisafe displays it once.
+Manage destinations through the admin API. When creating a generic JSON destination, save the signing secret from the response. Chibisafe returns it only once.
 
-Configure the additional providers using the admin API. Send a JSON request to `POST /api/v1/admin/webhooks` with your administrator session cookie. For example, to send Telegram alerts for failed uploads and quarantines, use this request body.
+Send a JSON request to `POST /api/v1/admin/webhooks` with your administrator session cookie. For example, to send Telegram alerts for failed uploads and quarantines, use this request body.
 
 ```json
 {
@@ -29,7 +29,7 @@ Use a top-level `url` for providers that need one. For server URLs, include any 
 | `kind` | `url` | Fields inside `options` |
 | --- | --- | --- |
 | `json` | Endpoint URL | None |
-| `discord`, `slack` | Incoming webhook URL | None |
+| `discord`, `slack`, `mattermost` | Incoming webhook URL | None |
 | `ntfy` | Topic URL | None |
 | `telegram` | Omit | Bot `token`, chat ID or channel username in `recipient`, optional numeric `topic` |
 | `gotify` | Server URL | Application `token` |
@@ -42,7 +42,31 @@ Use the returned ID in `POST /api/v1/admin/webhooks/{id}/test`. Check history wi
 
 By default, messages identify the event and target without filenames, usernames or media URLs. Add any of `filename`, `username`, `link` and `thumbnail` to the destination’s `details` array. File links and thumbnail URLs use `PUBLIC_ORIGIN` for new uploads. Anyone receiving a link may gain access to the file. Image and video thumbnails may still be processing when the message arrives.
 
-Set `enabled` to `false` to pause a destination. Pausing stops new events and holds pending deliveries until you enable it again. Create a replacement to change connection details or rotate a signing secret. Deleting a destination removes its queue and history. Protect your SQLite database and backups because they contain provider credentials, URLs and queued notification details.
+Set `enabled` to `false` to pause a destination. Pausing stops new events and holds pending deliveries until you enable it again. Create a replacement to change connection details or rotate a signing secret. Calling `DELETE /api/v1/admin/webhooks/{id}` removes its queue and history. Protect your SQLite database and backups because they contain provider credentials, URLs and queued notification details.
+
+## Customize a message
+
+Set `template` when creating or updating a destination. For example, this Mattermost destination sends a colored attachment for each new upload.
+
+```json
+{
+  "name": "Upload alerts",
+  "kind": "mattermost",
+  "url": "https://chat.example.com/hooks/replace-me",
+  "enabled": true,
+  "events": ["file.uploaded"],
+  "details": ["username", "filename", "link"],
+  "template": {
+    "title": "New upload from {{username}}",
+    "body": "**{{filename}}**\n{{link}}",
+    "color": "#3273DC"
+  }
+}
+```
+
+Use `{{title}}`, `{{event}}`, `{{target}}`, `{{id}}` and `{{createdAt}}` for the default event title, event name, target, event ID and UTC timestamp. Optional fields such as `{{filename}}` must also appear in `details`. Unavailable fields expand to empty text. Empty results use the default title or body. Templates accept up to 200 characters for a single-line title and 2,000 for the body. Providers may impose shorter limits.
+
+Mattermost and Discord support a six-digit hex accent color and Markdown in the body. Other services use their own text presentation. Generic JSON keeps the event fields and adds `title` and `message` when a template is configured. Set `template` to `null` to restore defaults. To use different formats for different events, create separate destinations with different subscriptions.
 
 ## Internal services
 
@@ -81,4 +105,4 @@ The request body contains a stable event ID, a UTC timestamp and a target. A tes
 
 Compute HMAC-SHA256 over the exact request bytes with the displayed secret as UTF-8 text. Compare `sha256=` followed by the lowercase hex digest with the `X-Chibisafe-Signature` header using a constant-time comparison. Deduplicate by event ID and return a 2xx status within 10 seconds.
 
-Chibisafe retries connection errors, timeouts, HTTP 408, 429 and 5xx responses after 10 seconds, 1 minute, 5 minutes and 30 minutes. Use **Retry** on a failed delivery to start another attempt cycle. Each destination shows its latest 20 deliveries. Completed records expire after seven days.
+Chibisafe retries connection errors, timeouts, HTTP 408, 429 and 5xx responses after 10 seconds, 1 minute, 5 minutes and 30 minutes. Use `POST /api/v1/admin/webhooks/{id}/retry/{delivery}` on a failed delivery to start another attempt cycle. Each destination shows its latest 20 deliveries. Completed records expire after seven days.
