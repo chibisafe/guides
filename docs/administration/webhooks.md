@@ -66,7 +66,34 @@ Set `template` when creating or updating a destination. For example, this Matter
 
 Use `{{title}}`, `{{event}}`, `{{target}}`, `{{id}}` and `{{createdAt}}` for the default event title, event name, target, event ID and UTC timestamp. Optional fields such as `{{filename}}` must also appear in `details`. Unavailable fields expand to empty text. Empty results use the default title or body. Templates accept up to 200 characters for a single-line title and 2,000 for the body. Providers may impose shorter limits.
 
-Mattermost and Discord support a six-digit hex accent color and Markdown in the body. Other services use their own text presentation. Generic JSON keeps the event fields and adds `title` and `message` when a template is configured. Set `template` to `null` to restore defaults. To use different formats for different events, create separate destinations with different subscriptions.
+Mattermost and Discord support a six-digit hex accent color and Markdown in the body. Other services use their own text presentation. By default, generic JSON keeps the event fields and adds `title` and `message` when a text template is configured. Set `template` to `null` to restore defaults. To use different formats for different events, create separate destinations with different subscriptions.
+
+### Replace the entire JSON body
+
+For `kind: "json"`, set `template.payload` to the JSON value your receiver expects. Chibisafe sends only that value, with no extra fields. For example, this destination groups file details under `data` and includes an event ID for deduplication.
+
+```json
+{
+  "name": "Upload automation",
+  "kind": "json",
+  "url": "https://example.com/events",
+  "enabled": true,
+  "events": ["file.uploaded"],
+  "details": ["filename", "link"],
+  "template": {
+    "payload": {
+      "requestId": "{{id}}",
+      "summary": "Uploaded {{filename}}",
+      "data": { "url": "{{link}}", "tags": ["chibisafe", "{{event}}"] },
+      "notify": true
+    }
+  }
+}
+```
+
+Placeholders work in string values only. Keys stay fixed. Numbers, booleans, arrays and null retain their JSON types. Chibisafe escapes substituted values during JSON serialization. In the payload, `{{title}}` and `{{message}}` use the rendered title and body. Missing or disabled details become empty strings.
+
+The template payload can contain up to 64 KiB of compact JSON, 16 levels of nesting and 128 substitutions. The signature covers the final request bytes. Set `template` to `null` to restore the default event body. Setting `template.payload` to `null` sends the literal JSON value `null`.
 
 ## Internal services
 
@@ -92,7 +119,7 @@ List exact origins with no paths or trailing slashes. This allows administrators
 
 ## Verify a JSON delivery
 
-The request body contains a stable event ID, a UTC timestamp and a target. A test delivery uses `webhook.test` with a sample message as its target.
+The default request body contains a stable event ID, a UTC timestamp and a target. A test delivery uses `webhook.test` with a sample message as its target.
 
 ```json
 {
