@@ -1,17 +1,41 @@
 ---
-title: Webhook notifications
+title: Notifications
 ---
 
-Open **Administration → Webhooks** while signed in with the built-in `admin` role and the **Manage settings** permission. Webhooks cover the whole instance. Impersonated sessions, API keys and OAuth clients can't manage them.
+Open **Administration → Notifications** while signed in with the built-in `admin` role and the **Manage settings** permission. Notifications cover the whole instance. Impersonated sessions, API keys and OAuth clients can't manage them.
 
 ## Connect a destination
 
-1. Select **Add webhook**, give it a name and choose **Generic JSON**, **Discord** or **ntfy**.
-2. Enter the endpoint, Discord webhook URL or ntfy topic URL. Use a public HTTPS address on port 443. Chibisafe checks DNS on each attempt and doesn't follow redirects. Private network addresses, embedded credentials and URL fragments are blocked.
-3. Select events and save. For JSON, copy the signing secret before closing the panel. Chibisafe displays it once.
+1. Select **Add destination**, enter a name and choose a service.
+2. Enter the connection details listed below. For server URLs, enter the base URL including any deployment prefix. Chibisafe adds the API path.
+3. Choose events and optional details, then select **Save destination**. For generic JSON, copy the signing secret before closing the panel. Chibisafe displays it once.
 4. Select **Send test** and expand **Recent deliveries** to check the result.
 
-Use **Edit** to rename a webhook, change subscriptions or pause it. Pausing stops new events and holds pending deliveries until you enable it again. Create a replacement to change the destination or rotate a signing secret. Deleting a webhook removes its queue and history. Protect your SQLite database and backups because they contain destination URLs and signing secrets.
+| Destination | Connection details |
+| --- | --- |
+| Generic JSON | Endpoint URL |
+| Discord or Slack | Incoming webhook URL |
+| ntfy | Topic URL |
+| Telegram | Bot token, chat ID or channel username, and optional numeric topic ID |
+| Gotify | Server URL and application token |
+| Apprise | API server URL and saved configuration key |
+| Pushover | Application token and user or group key |
+| Matrix | Homeserver URL, access token and room ID starting with `!`. Invite the sending account to an unencrypted room. Chibisafe checks the room encryption state before sending. |
+| Signal | [signal-cli REST API](https://github.com/bbernhard/signal-cli-rest-api) server URL, linked sender number and one recipient number or group ID. Use international numbers starting with `+`. Supply a bearer token if your proxy requires one. |
+
+By default, messages identify the event and target without filenames, usernames or media URLs. Enable these details per destination. File links and thumbnail URLs use `PUBLIC_ORIGIN` for new uploads. Anyone receiving a link may gain access to the file. Image and video thumbnails may still be processing when the message arrives.
+
+Use **Edit** to rename a destination, change subscriptions or pause it. Pausing stops new events and holds pending deliveries until you enable it again. Create a replacement to change connection details or rotate a signing secret. Deleting a destination removes its queue and history. Protect your SQLite database and backups because they contain provider credentials, URLs and queued notification details.
+
+## Internal services
+
+By default, use public HTTPS on port 443. Chibisafe checks DNS on each attempt and doesn't follow redirects. To reach a private service, set `NOTIFICATION_TRUSTED_ORIGINS` on the API and restart it. For example, on an isolated Docker network you could use the following setting.
+
+```dotenv
+NOTIFICATION_TRUSTED_ORIGINS=http://signal:8080,https://gotify.internal
+```
+
+List exact origins with no paths or trailing slashes. This allows administrators to send requests to any path on those origins, including private addresses. Use HTTPS wherever possible. HTTP sends credentials and message contents in clear text.
 
 ## Events
 
