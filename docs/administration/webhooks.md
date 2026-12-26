@@ -2,30 +2,47 @@
 title: Notifications
 ---
 
-Open **Administration → Notifications** while signed in with the built-in `admin` role and the **Manage settings** permission. Notifications cover the whole instance. Impersonated sessions, API keys and OAuth clients can't manage them.
+Sign in with the built-in `admin` role and the **Manage settings** permission. Notifications cover the whole instance. Impersonated sessions, API keys and OAuth clients can't manage them.
 
 ## Connect a destination
 
-1. Select **Add destination**, enter a name and choose a service.
-2. Enter the connection details listed below. For server URLs, enter the base URL including any deployment prefix. Chibisafe adds the API path.
-3. Choose events and optional details, then select **Save destination**. For generic JSON, copy the signing secret before closing the panel. Chibisafe displays it once.
-4. Select **Send test** and expand **Recent deliveries** to check the result.
+Open **Administration → Webhooks** for generic JSON, Discord and ntfy. Choose **Add webhook**, select events and save. For generic JSON, copy the signing secret before closing the panel. Chibisafe displays it once.
 
-| Destination | Connection details |
-| --- | --- |
-| Generic JSON | Endpoint URL |
-| Discord or Slack | Incoming webhook URL |
-| ntfy | Topic URL |
-| Telegram | Bot token, chat ID or channel username, and optional numeric topic ID |
-| Gotify | Server URL and application token |
-| Apprise | API server URL and saved configuration key |
-| Pushover | Application token and user or group key |
-| Matrix | Homeserver URL, access token and room ID starting with `!`. Invite the sending account to an unencrypted room. Chibisafe checks the room encryption state before sending. |
-| Signal | [signal-cli REST API](https://github.com/bbernhard/signal-cli-rest-api) server URL, linked sender number and one recipient number or group ID. Use international numbers starting with `+`. Supply a bearer token if your proxy requires one. |
+Configure the additional providers using the admin API. Send a JSON request to `POST /api/v1/admin/webhooks` with your administrator session cookie. For example, to send Telegram alerts for failed uploads and quarantines, use this request body.
 
-By default, messages identify the event and target without filenames, usernames or media URLs. Enable these details per destination. File links and thumbnail URLs use `PUBLIC_ORIGIN` for new uploads. Anyone receiving a link may gain access to the file. Image and video thumbnails may still be processing when the message arrives.
+```json
+{
+  "name": "Operations",
+  "kind": "telegram",
+  "enabled": true,
+  "events": ["upload.failed", "file.quarantined"],
+  "details": ["username"],
+  "options": {
+    "token": "123456:replace-with-bot-token",
+    "recipient": "-1001234567890"
+  }
+}
+```
 
-Use **Edit** to rename a destination, change subscriptions or pause it. Pausing stops new events and holds pending deliveries until you enable it again. Create a replacement to change connection details or rotate a signing secret. Deleting a destination removes its queue and history. Protect your SQLite database and backups because they contain provider credentials, URLs and queued notification details.
+Use a top-level `url` for providers that need one. For server URLs, include any deployment prefix. Chibisafe appends the API path. Supply the remaining fields as strings inside `options`.
+
+| `kind` | `url` | Fields inside `options` |
+| --- | --- | --- |
+| `json` | Endpoint URL | None |
+| `discord`, `slack` | Incoming webhook URL | None |
+| `ntfy` | Topic URL | None |
+| `telegram` | Omit | Bot `token`, chat ID or channel username in `recipient`, optional numeric `topic` |
+| `gotify` | Server URL | Application `token` |
+| `apprise` | API server URL | Saved configuration key in `token` |
+| `pushover` | Omit | Application `token` and user or group key in `recipient` |
+| `matrix` | Homeserver URL | Access `token` and room ID starting with `!` in `recipient`. Invite the sending account to an unencrypted room. Chibisafe checks the encryption state before sending. |
+| `signal` | [signal-cli REST API](https://github.com/bbernhard/signal-cli-rest-api) server URL | Linked `sender` number, one `recipient` number or group ID, and optional bearer `token`. Use international numbers starting with `+`. |
+
+Use the returned ID in `POST /api/v1/admin/webhooks/{id}/test`. Check history with `GET /api/v1/admin/webhooks`. Use `PUT /api/v1/admin/webhooks/{id}` to update `name`, `events`, `enabled` and optional `details`. Send an empty `details` array to remove all optional fields.
+
+By default, messages identify the event and target without filenames, usernames or media URLs. Add any of `filename`, `username`, `link` and `thumbnail` to the destination’s `details` array. File links and thumbnail URLs use `PUBLIC_ORIGIN` for new uploads. Anyone receiving a link may gain access to the file. Image and video thumbnails may still be processing when the message arrives.
+
+Set `enabled` to `false` to pause a destination. Pausing stops new events and holds pending deliveries until you enable it again. Create a replacement to change connection details or rotate a signing secret. Deleting a destination removes its queue and history. Protect your SQLite database and backups because they contain provider credentials, URLs and queued notification details.
 
 ## Internal services
 
