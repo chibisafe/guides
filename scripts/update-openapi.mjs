@@ -27,6 +27,7 @@ const releaseSource = [
 	'<p class="reference-source">',
 	`\tChibisafe <a href="${releaseBase}/tag/${tag}">${tag}</a>`,
 	"</p>",
+	`<a id="openapi-download" href="./openapi.json?v=${tag.slice(1)}" download>Download OpenAPI JSON</a>`,
 	"<!-- openapi-source:end -->",
 ].join("\n\t\t\t");
 

@@ -61,8 +61,8 @@
 			<p class="reference-source">
 				Chibisafe <a href="https://github.com/chibisafe/chibisafe/releases/tag/v7.2.0">v7.2.0</a>
 			</p>
+			<a id="openapi-download" href="./openapi.json?v=7.2.0" download>Download OpenAPI JSON</a>
 			<!-- openapi-source:end -->
-			<a href="./openapi.json" download>Download OpenAPI JSON</a>
 		</header>
 		<p id="reference-status" class="reference-status" role="status" hidden></p>
 		<noscript><p class="reference-status">Enable JavaScript to browse the API reference.</p></noscript>
@@ -75,7 +75,7 @@
 			try {
 				const [{ createApiReference }, response] = await Promise.all([
 					import("https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.86.1/esm.js"),
-					fetch("./openapi.json"),
+					fetch(document.querySelector("#openapi-download").href),
 				]);
 				if (!response.ok) throw new Error(`OpenAPI JSON returned HTTP ${response.status}`);
 
