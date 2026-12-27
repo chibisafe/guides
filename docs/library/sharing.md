@@ -14,7 +14,13 @@ Creating a public folder link requires `canCreateFolderLinks`.
 
 Revoke a link in the same list. Revocation stops access through that folder link. Saved direct media URLs and files already downloaded remain accessible independently. A signed-in collaborator uses their account's folder access separately.
 
-The share page shows the album name, items, and allowed downloads. Social previews can show the title, count, and a cover. A ZIP, when available, includes eligible files and omits quarantined files. See [administration](../administration/users-and-roles.md) for the controls that enable public ZIP downloads.
+## Browse a shared folder
+
+Switch between **Masonry view** and **List view**, search by public filename, or sort the files. Click a file to preview it. Use the arrow keys to move between files on the current page. Middle-click a file to open it in a new tab.
+
+The viewer lets you download the file, open it in a new tab, copy its direct link, or show a QR code. The public view hides file information and editing controls, even when you’re signed in.
+
+Social previews can show the title, count, and a cover. A ZIP, when available, includes eligible files and omits quarantined files. See [administration](../administration/users-and-roles.md) for the controls that enable public ZIP downloads.
 
 API clients can read public share metadata at `GET /api/v1/folders/public/:shareIdentifier`.
 
