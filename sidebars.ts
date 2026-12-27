@@ -35,6 +35,7 @@ const sidebars: SidebarsConfig = {
 				"administration/users-and-roles",
 				"administration/moderation",
 				"administration/audit-log",
+				"administration/webhooks",
 				"administration/troubleshooting",
 			],
 		},
