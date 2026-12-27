@@ -7695,7 +7695,7 @@
                     "properties": {
                       "value": {
                         "type": "integer",
-                        "minimum": 26,
+                        "minimum": 6,
                         "maximum": 64
                       }
                     },
@@ -7709,7 +7709,7 @@
                     "properties": {
                       "value": {
                         "type": "integer",
-                        "minimum": 26,
+                        "minimum": 6,
                         "maximum": 64
                       }
                     },

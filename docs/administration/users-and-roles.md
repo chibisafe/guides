@@ -8,6 +8,8 @@ The dashboard shows administration sections that your account can access. Open *
 
 Use **Administration → Settings** for registration, anonymous uploads, file-size and extension limits, thumbnail generation, and ZIP controls. Enable public ZIP downloads separately from authenticated ZIPs. Each [public folder link](../library/sharing.md) also needs its own ZIP permission.
 
+Set **File identifier length** and **Folder share identifier length** independently from 6 to 64 characters. Both default to 26. Shorter identifiers make links easier to guess and increase the chance of generating a duplicate. Changes apply only to new identifiers.
+
 ## Use a minimal homepage
 
 In **Administration → Settings**, enable **Minimal homepage** and choose **Save changes**. The homepage shows your site name and logo, a link to sign in or open the dashboard, and the uploader for visitors who can upload. Guests can upload when **Uploads without sign-in** is enabled.
